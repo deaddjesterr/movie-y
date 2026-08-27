@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎥 شب فیلم | انتخاب فیلم با شانس</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:'Vazirmatn', sans-serif;
+    background:#ffd93d; min-height:100vh; display:flex; flex-direction:column;
+    align-items:center; padding:30px 15px; overflow-x:hidden;
+  }
+  body::before {
+    content:''; position:fixed; inset:0; pointer-events:none;
+    background-image:radial-gradient(rgba(0,0,0,.08) 2px, transparent 2px);
+    background-size:22px 22px;
+  }
+  header { text-align:center; z-index:1; }
+  h1 {
+    font-weight:900; font-size:clamp(2rem,6vw,3.5rem); color:#fff;
+    -webkit-text-stroke:3px #000; text-shadow:5px 5px 0 #000; line-height:1.3;
+  }
+  .subtitle {
+    font-weight:700; color:#000; background:#fff; border:3px solid #000;
+    box-shadow:4px 4px 0 #000; display:inline-block;
+    padding:6px 20px; margin-top:18px; font-size:1rem; border-radius:12px;
+  }
+  .pick-btn {
+    margin:40px 0 35px; z-index:1;
+    font-family:inherit; font-weight:900; font-size:1.6rem; cursor:pointer;
+    padding:18px 55px; border-radius:18px;
+    background:#ff4757; color:#fff; border:4px solid #000;
+    box-shadow:7px 7px 0 #000; transition:all .1s;
+  }
+  .pick-btn:hover { transform:translate(-2px,-2px); box-shadow:10px 10px 0 #000; background:#ff6b81; }
+  .pick-btn:active { transform:translate(4px,4px); box-shadow:2px 2px 0 #000; }
+  .pick-btn:disabled { opacity:.6; cursor:wait; }
+
+  .card {
+    display:none; z-index:1; background:#fff; border:4px solid #000;
+    border-radius:22px; box-shadow:9px 9px 0 #000;
+    max-width:560px; width:100%; overflow:hidden; text-align:center;
+    animation:pop .35s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes pop { from { transform:scale(.5) rotate(-4deg); opacity:0; } to { transform:scale(1) rotate(0); opacity:1; } }
+
+  .poster-wrap {
+    position:relative; height:380px; background:#2f3542;
+    border-bottom:4px solid #000; overflow:hidden;
+  }
+  .poster-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
+  .rate-tag {
+    position:absolute; top:15px; right:15px;
+    background:#ffd93d; border:3px solid #000; border-radius:14px;
+    font-weight:900; font-size:1.1rem; padding:6px 14px; box-shadow:3px 3px 0 #000;
+  }
+  .card-body { padding:25px 28px 30px; }
+  .card .tag {
+    background:#2ed573; color:#000; font-weight:900; font-size:.8rem;
+    border:3px solid #000; border-radius:50px; padding:4px 16px;
+    display:inline-block; box-shadow:3px 3px 0 #000; margin-bottom:14px;
+  }
+  .card h2 { font-weight:900; font-size:1.7rem; color:#000; line-height:1.4; direction:ltr; }
+  .meta { margin-top:12px; display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
+  .badge {
+    font-weight:700; font-size:.9rem; border:3px solid #000; border-radius:12px;
+    padding:5px 15px; box-shadow:3px 3px 0 #000;
+  }
+  .badge.year { background:#70a1ff; color:#fff; }
+  .badge.director { background:#ff7f50; color:#fff; }
+
+  .search-link { margin-top:22px; }
+  .search-link a {
+    font-weight:900; color:#fff; text-decoration:none; background:#3742fa;
+    border:3px solid #000; border-radius:12px; padding:9px 24px;
+    box-shadow:4px 4px 0 #000; display:inline-block; font-size:.95rem;
+  }
+  .search-link a:hover { background:#5352ed; }
+
+  .footer { margin-top:45px; font-weight:700; color:#000; font-size:.8rem; z-index:1; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎬 شب فیلم 🍿</h1>
+  <div class="subtitle">بیمارِ انتخاب فیلمی؟ شانس رو امتحان کن!</div>
+</header>
+
+<button class="pick-btn" id="pickBtn" onclick="pickMovie()">🎲 فیلم تصادفی!</button>
+
+<div class="card" id="card">
+  <div class="poster-wrap">
+    <img id="poster" alt="">
+    <div class="rate-tag" id="rating"></div>
+  </div>
+  <div class="card-body">
+    <div class="tag">⭐ از بهترین‌های تاریخ سینما</div>
+    <h2 id="title"></h2>
+    <div class="meta">
+      <span class="badge year" id="year"></span>
+      <span class="badge director" id="director"></span>
+    </div>
+    <div class="search-link">
+      <a id="imdbLink" target="_blank" href="#">🔍 پیدا کن و تماشا کن</a>
+    </div>
+  </div>
+</div>
+
+<div class="footer">ساخته شده با ❤️ برای عاشقانِ فیلم</div>
+
+<script>
+const movies = [
+ {t:"The Shawshank Redemption", y:1994, r:9.3, d:"فرانک دارابونت", imdb:"tt0111161"},
+ {t:"The Godfather", y:1972, r:9.2, d:"فرانسیس فورد کاپولا", imdb:"tt0068646"},
+ {t:"The Dark Knight", y:2008, r:9.0, d:"کریستوفر نولان", imdb:"tt0468569"},
+ {t:"The Godfather Part II", y:1974, r:9.0, d:"فرانسیس فورد کاپولا", imdb:"tt0071562"},
+ {t:"12 Angry Men", y:1957, r:9.0, d:"سیدنی لومت", imdb:"tt0050083"},
+ {t:"Schindler's List", y:1993, r:9.0, d:"استیون اسپیلبرگ", imdb:"tt0108052"},
+ {t:"The Lord of the Rings: The Return of the King", y:2003, r:9.0, d:"پیتر جکسون", imdb:"tt0167261"},
+ {t:"Pulp Fiction", y:1994, r:8.9, d:"کوئنتین تارانتینو", imdb:"tt0110912"},
+ {t:"The Lord of the Rings: The Fellowship of the Ring", y:2001, r:8.9, d:"پیتر جکسون", imdb:"tt0120737"},
+ {t:"The Good, the Bad and the Ugly", y:1966, r:8.8, d:"سرجیو لئونه", imdb:"tt0060196"},
+ {t:"Forrest Gump", y:1994, r:8.8, d:"رابرت زمکیس", imdb:"tt0109830"},
+ {t:"The Lord of the Rings: The Two Towers", y:2002, r:8.8, d:"پیتر جکسون", imdb:"tt0167260"},
+ {t:"Fight Club", y:1999, r:8.8, d:"دیوید فینچر", imdb:"tt0137523"},
+ {t:"Inception", y:2010, r:8.8, d:"کریستوفر نولان", imdb:"tt1375666"},
+ {t:"Star Wars: Episode V - The Empire Strikes Back", y:1980, r:8.7, d:"ایروین کرشنر", imdb:"tt0080684"},
+ {t:"The Matrix", y:1999, r:8.7, d:"لانا و لیلی واچوفسکی", imdb:"tt0133093"},
+ {t:"Goodfellas", y:1990, r:8.7, d:"مارتین اسکورسیزی", imdb:"tt0099685"},
+ {t:"One Flew Over the Cuckoo's Nest", y:1975, r:8.7, d:"میلوش فورمن", imdb:"tt0073486"},
+ {t:"Interstellar", y:2014, r:8.7, d:"کریستوفر نولان", imdb:"tt0816692"},
+ {t:"Se7en", y:1995, r:8.6, d:"دیوید فینچر", imdb:"tt0114369"},
+ {t:"It's a Wonderful Life", y:1946, r:8.6, d:"فرانک کاپرا", imdb:"tt0038650"},
+ {t:"The Silence of the Lambs", y:1991, r:8.6, d:"جاناتان دمی", imdb:"tt0102926"},
+ {t:"Saving Private Ryan", y:1998, r:8.6, d:"استیون اسپیلبرگ", imdb:"tt0120815"},
+ {t:"City of God", y:2002, r:8.6, d:"فرناندو میرلز", imdb:"tt0317248"},
+ {t:"Life Is Beautiful", y:1997, r:8.6, d:"روبرتو بنینی", imdb:"tt0118799"},
+ {t:"The Green Mile", y:1999, r:8.6, d:"فرانک دارابونت", imdb:"tt0120689"},
+ {t:"Terminator 2: Judgment Day", y:1991, r:8.6, d:"جیمز کامرون", imdb:"tt0103064"},
+ {t:"Star Wars: Episode IV - A New Hope", y:1977, r:8.6, d:"جورج لوکاس", imdb:"tt0076759"},
+ {t:"Back to the Future", y:1985, r:8.5, d:"رابرت زمکیس", imdb:"tt0088763"},
+ {t:"Spirited Away", y:2001, r:8.5, d:"هایائو میازاکی", imdb:"tt0245429"},
+ {t:"The Pianist", y:2002, r:8.5, d:"رومن پولانسکی", imdb:"tt0253474"},
+ {t:"Parasite", y:2019, r:8.5, d:"بونگ جون هو", imdb:"tt6751668"},
+ {t:"Psycho", y:1960, r:8.5, d:"آلفرد هیچکاک", imdb:"tt0054215"},
+ {t:"Gladiator", y:2000, r:8.5, d:"ریدلی اسکات", imdb:"tt0172495"},
+ {t:"The Lion King", y:1994, r:8.5, d:"راجر آلرز", imdb:"tt0110357"},
+ {t:"Léon: The Professional", y:1994, r:8.5, d:"لوک بسون", imdb:"tt0110413"},
+ {t:"American History X", y:1998, r:8.5, d:"تونی کی", imdb:"tt0120586"},
+ {t:"The Departed", y:2006, r:8.5, d:"مارتین اسکورسیزی", imdb:"tt0407887"},
+ {t:"Whiplash", y:2014, r:8.5, d:"دیمین شزل", imdb:"tt2582802"},
+ {t:"The Prestige", y:2006, r:8.5, d:"کریستوفر نولان", imdb:"tt0482571"},
+ {t:"Grave of the Fireflies", y:1988, r:8.5, d:"ایسائو تاکاهاتا", imdb:"tt0095327"},
+ {t:"The Usual Suspects", y:1995, r:8.5, d:"برایان سینگر", imdb:"tt0114814"},
+ {t:"Casablanca", y:1942, r:8.5, d:"مایکل کرتیز", imdb:"tt0034583"},
+ {t:"Harakiri", y:1962, r:8.5, d:"ماساکی کوبایاشی", imdb:"tt0056058"},
+ {t:"The Intouchables", y:2011, r:8.5, d:"اولیویه ناکاش", imdb:"tt1675434"},
+ {t:"Modern Times", y:1936, r:8.4, d:"چارلی چاپلین", imdb:"tt0027977"},
+ {t:"Once Upon a Time in the West", y:1968, r:8.4, d:"سرجیو لئونه", imdb:"tt0064116"},
+ {t:"Rear Window", y:1954, r:8.4, d:"آلفرد هیچکاک", imdb:"tt0047396"},
+ {t:"Alien", y:1979, r:8.4, d:"ریدلی اسکات", imdb:"tt0080487"},
+ {t:"City Lights", y:1931, r:8.4, d:"چارلی چاپلین", imdb:"tt0021749"},
+ {t:"The Shining", y:1980, r:8.4, d:"استنلی کوبریک", imdb:"tt0081505"},
+ {t:"Inglourious Basterds", y:2009, r:8.4, d:"کوئنتین تارانتینو", imdb:"tt0361748"},
+ {t:"Spider-Man: Into the Spider-Verse", y:2018, r:8.4, d:"باب پرشتی", imdb:"tt4633694"},
+ {t:"Princess Mononoke", y:1997, r:8.4, d:"هایائو میازاکی", imdb:"tt0119698"},
+ {t:"The Lives of Others", y:2006, r:8.4, d:"فون دونرسمارک", imdb:"tt0405094"},
+ {t:"Django Unchained", y:2012, r:8.4, d:"کوئنتین تارانتینو", imdb:"tt1853728"},
+ {t:"Reservoir Dogs", y:1992, r:8.3, d:"کوئنتین تارانتینو", imdb:"tt0105236"},
+ {t:"M", y:1931, r:8.3, d:"فریتز لانگ", imdb:"tt0022100"},
+ {t:"WALL·E", y:2008, r:8.3, d:"اندرو استنتون", imdb:"tt0910970"},
+ {t:"Avengers: Infinity War", y:2018, r:8.3, d:"برادران روسو", imdb:"tt4154796"},
+ {t:"Coco", y:2017, r:8.3, d:"لی آنکریچ", imdb:"tt2380307"},
+ {t:"Aliens", y:1986, r:8.3, d:"جیمز کامرون", imdb:"tt0090605"},
+ {t:"Oldboy", y:2003, r:8.3, d:"پارک چان‌ووک", imdb:"tt0364569"},
+ {t:"Amélie", y:2001, r:8.3, d:"ژان‌پیر ژونه", imdb:"tt0211915"},
+ {t:"Joker", y:2019, r:8.3, d:"تاد فیلیپس", imdb:"tt7286456"},
+ {t:"2001: A Space Odyssey", y:1968, r:8.3, d:"استنلی کوبریک", imdb:"tt0062622"},
+ {t:"Braveheart", y:1995, r:8.3, d:"مل گیبسون", imdb:"tt0112573"},
+ {t:"Das Boot", y:1981, r:8.3, d:"ولفگانگ پترسن", imdb:"tt0082096"},
+ {t:"Toy Story", y:1995, r:8.3, d:"جان لستر", imdb:"tt0114709"},
+ {t:"The Great Dictator", y:1940, r:8.3, d:"چارلی چاپلین", imdb:"tt0032553"},
+ {t:"Sunset Boulevard", y:1950, r:8.3, d:"بیلی وایلدر", imdb:"tt0043014"},
+ {t:"Lawrence of Arabia", y:1962, r:8.3, d:"دیوید لین", imdb:"tt0056172"},
+ {t:"Dr. Strangelove", y:1964, r:8.3, d:"استنلی کوبریک", imdb:"tt0057012"},
+ {t:"Witness for the Prosecution", y:1957, r:8.3, d:"بیلی وایلدر", imdb:"tt0051201"},
+ {t:"Avengers: Endgame", y:2019, r:8.2, d:"برادران روسو", imdb:"tt4154756"},
+ {t:"A Clockwork Orange", y:1971, r:8.2, d:"استنلی کوبریک", imdb:"tt0066921"},
+ {t:"Double Indemnity", y:1944, r:8.2, d:"بیلی وایلدر", imdb:"tt0036775"},
+ {t:"The Kid", y:1921, r:8.2, d:"چارلی چاپلین", imdb:"tt0012349"},
+ {t:"Monty Python and the Holy Grail", y:1975, r:8.2, d:"تری گیلیم", imdb:"tt0071853"},
+ {t:"Scarface", y:1983, r:8.2, d:"برایان دی پالما", imdb:"tt0086250"},
+ {t:"Heat", y:1995, r:8.2, d:"مایکل مان", imdb:"tt0113277"},
+ {t:"Taxi Driver", y:1976, r:8.2, d:"مارتین اسکورسیزی", imdb:"tt0075314"},
+ {t:"Metropolis", y:1927, r:8.2, d:"فریتز لانگ", imdb:"tt0017136"},
+ {t:"Full Metal Jacket", y:1987, r:8.2, d:"استنلی کوبریک", imdb:"tt0093058"},
+ {t:"The Wolf of Wall Street", y:2013, r:8.2, d:"مارتین اسکورسیزی", imdb:"tt0993846"},
+ {t:"Up", y:2009, r:8.2, d:"پیت دوکتر", imdb:"tt0491703"},
+ {t:"Oppenheimer", y:2023, r:8.2, d:"کریستوفر نولان", imdb:"tt15398776"},
+ {t:"Green Book", y:2018, r:8.2, d:"پیتر فارلی", imdb:"tt6966692"},
+ {t:"For a Few Dollars More", y:1965, r:8.2, d:"سرجیو لئونه", imdb:"tt0060196"},
+ {t:"Seven Samurai", y:1954, r:8.6, d:"آکیرا کوروساوا", imdb:"tt0047478"},
+ {t:"Cinema Paradiso", y:1988, r:8.5, d:"جوزپه تورناتوره", imdb:"tt0096307"},
+ {t:"3 Idiots", y:2009, r:8.4, d:"راجکومار هیرانی", imdb:"tt1187043"},
+ {t:"Ratatouille", y:2007, r:8.1, d:"برد برد", imdb:"tt0382932"},
+ {t:"Mad Max: Fury Road", y:2015, r:8.1, d:"جورج میلر", imdb:"tt1392190"},
+ {t:"Trainspotting", y:1996, r:8.1, d:"دنی بویل", imdb:"tt0117951"},
+ {t:"Prisoners", y:2013, r:8.1, d:"دنی ویلنوو", imdb:"tt1392214"},
+ {t:"Blade Runner 2049", y:2017, r:8.0, d:"دنی ویلنوو", imdb:"tt1856101"},
+ {t:"Dunkirk", y:2017, r:7.8, d:"کریستوفر نولان", imdb:"tt5013056"}
+];
+
+let current = null;
+const card = document.getElementById('card');
+const pickBtn = document.getElementById('pickBtn');
+const img = document.getElementById('poster');
+
+function pickMovie() {
+  pickBtn.disabled = true;
+  pickBtn.textContent = '🎲 در حال انتخاب…';
+  card.style.display = 'none';
+
+  setTimeout(() => {
+    let m;
+    do { m = movies[Math.floor(Math.random() * movies.length)]; }
+    while (movies.length > 1 && m === current);
+    current = m;
+
+    document.getElementById('title').textContent = m.t;
+    document.getElementById('rating').textContent = '⭐ ' + m.r;
+    document.getElementById('year').textContent = '📅 ' + m.y;
+    document.getElementById('director').textContent = '🎬 ' + m.d;
+    document.getElementById('imdbLink').href = 'https://www.imdb.com/title/' + m.imdb + '/';
+
+    // poster from OMDb (free API)
+    img.src = 'https://img.omdbapi.com/?i=' + m.imdb + '&h=600&apikey=f75dcbf2';
+
+    // if poster fails, show a nice placeholder
+    img.onerror = () => { img.style.display = 'none'; };
+    img.onload  = () => { img.style.display = 'block'; };
+
+    card.style.display = 'block';
+    pickBtn.disabled = false;
+    pickBtn.textContent = '🎲 یکی دیگه!';
+  }, 500);
+}
+</script>
+</body>
+</html>
